@@ -3,12 +3,12 @@ import { PropertiesService } from './properties.service';
 import { AgentAuthGuard } from 'src/AuthGuard/agent.AuthGuard';
 import { ListingType, NearestStation, PropertyAddress, PropertyAgeType, PropertyBenefit } from 'src/database/schema/properties.schema';
 import { randomUUID } from "node:crypto";
-import { S3BucketService } from 'src/s3-bucket/s3-bucket.service';
+import { ImgbbService } from 'src/imgbb/imgbb.service';
 @Controller('properties')
 export class PropertiesController {
     constructor(
         private readonly propertiesService: PropertiesService,
-        private readonly s3BucketService: S3BucketService
+        private readonly imgbbService: ImgbbService
     ) { }
 
     @Post('create')
@@ -117,8 +117,6 @@ export class PropertiesController {
             );
         }
 
-        console.log(body.base64);
-
         const dataUrlMatch = body.base64.match(
             /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/,
         );
@@ -176,40 +174,16 @@ export class PropertiesController {
             );
         }
 
-        const extensionByContentType: Record<string, string> = {
-            "image/jpeg": "jpg",
-            "image/png": "png",
-            "image/webp": "webp",
-        };
-
-        const extension =
-            extensionByContentType[contentType];
-
-        const key =
-            `properties/${req.user.id}/` +
-            `${randomUUID()}.${extension}`;
-
-        const bucketName = process.env.AWS_S3_BUCKET_NAME || 'properties-dklasjdalk';
-
-        if (!bucketName) {
-            throw new BadRequestException(
-                "AWS_S3_BUCKET_NAME is not configured",
-            );
-        }
-
-        const url =
-            await this.s3BucketService.uploadToS3(
-                fileBuffer,
-                key,
-                contentType,
-                bucketName,
-            );
+        const { id, url } = await this.imgbbService.uploadImage(
+            fileBuffer,
+            `property-${req.user.id}-${randomUUID()}`,
+        );
 
         return {
             success: true,
             message: "Image uploaded successfully",
             data: {
-                key,
+                key: id,
                 url,
             },
         };

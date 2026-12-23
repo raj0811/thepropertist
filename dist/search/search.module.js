@@ -6,16 +6,19 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.S3BucketModule = void 0;
+exports.SearchModule = void 0;
 const common_1 = require("@nestjs/common");
-const s3_bucket_service_1 = require("./s3-bucket.service");
-let S3BucketModule = class S3BucketModule {
+const database_module_1 = require("../database/database.module");
+const search_controller_1 = require("./search.controller");
+const search_service_1 = require("./search.service");
+let SearchModule = class SearchModule {
 };
-exports.S3BucketModule = S3BucketModule;
-exports.S3BucketModule = S3BucketModule = __decorate([
+exports.SearchModule = SearchModule;
+exports.SearchModule = SearchModule = __decorate([
     (0, common_1.Module)({
-        providers: [s3_bucket_service_1.S3BucketService],
-        exports: [s3_bucket_service_1.S3BucketService]
+        imports: [database_module_1.DatabaseModule],
+        providers: [search_service_1.SearchService],
+        controllers: [search_controller_1.SearchController],
     })
-], S3BucketModule);
-//# sourceMappingURL=s3-bucket.module.js.map
+], SearchModule);
+//# sourceMappingURL=search.module.js.map

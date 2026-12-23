@@ -13,7 +13,7 @@ The API allows agents to register, log in, manage their property listings, and v
 - Mongoose
 - JWT authentication
 - bcrypt
-- AWS S3
+- ImgBB image hosting
 
 ## Features
 
@@ -26,7 +26,7 @@ The API allows agents to register, log in, manage their property listings, and v
 - Property search and filters
 - Pagination
 - General and property-specific enquiries
-- AWS S3 image uploads
+- Image uploads through ImgBB
 
 ## Prerequisites
 
@@ -35,7 +35,7 @@ Install the following before starting:
 - Node.js 20 or later
 - npm
 - MongoDB Atlas account or local MongoDB
-- AWS account and S3 bucket, if using image uploads
+- ImgBB API key (https://api.imgbb.com), if using image uploads
 
 ## Installation
 
@@ -80,10 +80,7 @@ PORT=4000
 
 JWT_SECRET=
 
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
-AWS_BUCKET=
-AWS_REGION=ap-south-1
+IMGBB_API_KEY=
 ```
 
 ```
@@ -220,4 +217,3 @@ await app.listen(port, "0.0.0.0");
 - Agents can modify only their own properties.
 - Email addresses and phone numbers must be unique.
 - Environment credentials must never be committed.
-- Use an IAM role instead of permanent AWS access keys when possible.

@@ -11,6 +11,9 @@ export declare class AgentService {
         msg: string;
         token: any;
     }>;
+    resetPassword(email: string, newPassword: string): Promise<{
+        msg: string;
+    }>;
     getAgent(id: string): Promise<import("mongoose").Document<unknown, {}, import("src/database/schema/agent.schema").Agent, {}, import("mongoose").DefaultSchemaOptions> & import("src/database/schema/agent.schema").Agent & {
         _id: import("mongoose").Types.ObjectId;
     } & {

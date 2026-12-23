@@ -29,6 +29,9 @@ let AgentController = class AgentController {
     async loginAgent(body) {
         return this.agentService.loginAgent(body.email, body.password);
     }
+    async resetPassword(body) {
+        return this.agentService.resetPassword(body.email, body.newPassword);
+    }
     async getAgent(req) {
         const id = req.user.id;
         return this.agentService.getAgent(id);
@@ -49,6 +52,13 @@ __decorate([
     __metadata("design:paramtypes", [dto_1.AgentLoginDto]),
     __metadata("design:returntype", Promise)
 ], AgentController.prototype, "loginAgent", null);
+__decorate([
+    (0, common_1.Post)('reset-password'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AgentController.prototype, "resetPassword", null);
 __decorate([
     (0, common_1.Get)(''),
     (0, common_1.UseGuards)(agent_AuthGuard_1.AgentAuthGuard),

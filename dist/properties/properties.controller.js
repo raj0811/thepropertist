@@ -17,13 +17,13 @@ const common_1 = require("@nestjs/common");
 const properties_service_1 = require("./properties.service");
 const agent_AuthGuard_1 = require("../AuthGuard/agent.AuthGuard");
 const node_crypto_1 = require("node:crypto");
-const s3_bucket_service_1 = require("../s3-bucket/s3-bucket.service");
+const imgbb_service_1 = require("../imgbb/imgbb.service");
 let PropertiesController = class PropertiesController {
     propertiesService;
-    s3BucketService;
-    constructor(propertiesService, s3BucketService) {
+    imgbbService;
+    constructor(propertiesService, imgbbService) {
         this.propertiesService = propertiesService;
-        this.s3BucketService = s3BucketService;
+        this.imgbbService = imgbbService;
     }
     createProperty(req, body) {
         return this.propertiesService.createProperty(req.user.id, body.name, body.address, body.listingType, body.carpetArea, body.configuration, body.description, body.estimatedPrice, body.propertyAgeType, body.carpetAreaUnit, body.benefits, body.nearestStation, body.images, body.negotiable, body.propertyAgeInYears, body.googleMapLocation);
@@ -35,7 +35,6 @@ let PropertiesController = class PropertiesController {
         if (!body.base64) {
             throw new common_1.BadRequestException("Base64 image is required");
         }
-        console.log(body.base64);
         const dataUrlMatch = body.base64.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
         let contentType;
         let base64Data;
@@ -72,24 +71,12 @@ let PropertiesController = class PropertiesController {
         if (fileBuffer.length > maximumFileSize) {
             throw new common_1.BadRequestException("Image size cannot exceed 5 MB");
         }
-        const extensionByContentType = {
-            "image/jpeg": "jpg",
-            "image/png": "png",
-            "image/webp": "webp",
-        };
-        const extension = extensionByContentType[contentType];
-        const key = `properties/${req.user.id}/` +
-            `${(0, node_crypto_1.randomUUID)()}.${extension}`;
-        const bucketName = process.env.AWS_S3_BUCKET_NAME || 'properties-dklasjdalk';
-        if (!bucketName) {
-            throw new common_1.BadRequestException("AWS_S3_BUCKET_NAME is not configured");
-        }
-        const url = await this.s3BucketService.uploadToS3(fileBuffer, key, contentType, bucketName);
+        const { id, url } = await this.imgbbService.uploadImage(fileBuffer, `property-${req.user.id}-${(0, node_crypto_1.randomUUID)()}`);
         return {
             success: true,
             message: "Image uploaded successfully",
             data: {
-                key,
+                key: id,
                 url,
             },
         };
@@ -181,6 +168,6 @@ __decorate([
 exports.PropertiesController = PropertiesController = __decorate([
     (0, common_1.Controller)('properties'),
     __metadata("design:paramtypes", [properties_service_1.PropertiesService,
-        s3_bucket_service_1.S3BucketService])
+        imgbb_service_1.ImgbbService])
 ], PropertiesController);
 //# sourceMappingURL=properties.controller.js.map

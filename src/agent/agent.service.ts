@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { DatabaseService } from 'src/database/database.service';
 import { Certification } from 'src/database/schema/agent.schema';
 import * as jwt from 'jsonwebtoken';
@@ -89,6 +89,23 @@ export class AgentService {
         } catch (e) {
             throw new BadRequestException(e.message)
         }
+    }
+
+    async resetPassword(email: string, newPassword: string) {
+        if (process.env.ALLOW_INSECURE_PASSWORD_RESET !== "true") {
+            throw new ForbiddenException("Password reset is turned off");
+        }
+        if (typeof email !== "string" || typeof newPassword !== "string" || newPassword.length < 6) {
+            throw new BadRequestException("Enter your email and a password of at least 6 characters");
+        }
+        const agent = await this.databaseService.agentModel.findOne({ email: email.trim().toLowerCase() }).select("+password");
+        if (!agent) {
+            throw new NotFoundException("No agent has that email");
+        }
+        agent.password = newPassword;
+        // The schema hashes the password on save.
+        await agent.save({ validateModifiedOnly: true });
+        return { msg: "Password changed" };
     }
 
     async getAgent(id: string) {

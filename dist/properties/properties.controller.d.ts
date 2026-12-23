@@ -1,10 +1,10 @@
 import { PropertiesService } from './properties.service';
 import { ListingType, NearestStation, PropertyAddress, PropertyAgeType, PropertyBenefit } from "../database/schema/properties.schema";
-import { S3BucketService } from "../s3-bucket/s3-bucket.service";
+import { ImgbbService } from "../imgbb/imgbb.service";
 export declare class PropertiesController {
     private readonly propertiesService;
-    private readonly s3BucketService;
-    constructor(propertiesService: PropertiesService, s3BucketService: S3BucketService);
+    private readonly imgbbService;
+    constructor(propertiesService: PropertiesService, imgbbService: ImgbbService);
     createProperty(req: any, body: {
         name: string;
         address: PropertyAddress;

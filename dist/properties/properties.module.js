@@ -13,15 +13,14 @@ const agent_AuthGuard_1 = require("../AuthGuard/agent.AuthGuard");
 const properties_service_1 = require("./properties.service");
 const database_module_1 = require("../database/database.module");
 const agent_module_1 = require("../agent/agent.module");
-const s3_bucket_module_1 = require("../s3-bucket/s3-bucket.module");
-const s3_bucket_service_1 = require("../s3-bucket/s3-bucket.service");
+const imgbb_module_1 = require("../imgbb/imgbb.module");
 let PropertiesModule = class PropertiesModule {
 };
 exports.PropertiesModule = PropertiesModule;
 exports.PropertiesModule = PropertiesModule = __decorate([
     (0, common_1.Module)({
-        imports: [database_module_1.DatabaseModule, agent_module_1.AgentModule, s3_bucket_module_1.S3BucketModule],
-        providers: [agent_AuthGuard_1.AgentAuthGuard, properties_service_1.PropertiesService, s3_bucket_service_1.S3BucketService],
+        imports: [database_module_1.DatabaseModule, agent_module_1.AgentModule, imgbb_module_1.ImgbbModule],
+        providers: [agent_AuthGuard_1.AgentAuthGuard, properties_service_1.PropertiesService],
         controllers: [properties_controller_1.PropertiesController]
     })
 ], PropertiesModule);

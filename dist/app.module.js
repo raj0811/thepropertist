@@ -22,8 +22,8 @@ const agent_module_1 = require("./agent/agent.module");
 const agent_service_1 = require("./agent/agent.service");
 const properties_service_1 = require("./properties/properties.service");
 const properties_module_1 = require("./properties/properties.module");
-const s3_bucket_module_1 = require("./s3-bucket/s3-bucket.module");
 const enquiry_module_1 = require("./enquiry/enquiry.module");
+const search_module_1 = require("./search/search.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -37,8 +37,8 @@ exports.AppModule = AppModule = __decorate([
             user_module_1.UserModule,
             agent_module_1.AgentModule,
             properties_module_1.PropertiesModule,
-            s3_bucket_module_1.S3BucketModule,
-            enquiry_module_1.EnquiryModule],
+            enquiry_module_1.EnquiryModule,
+            search_module_1.SearchModule],
         controllers: [app_controller_1.AppController, user_controller_1.UserController, agent_controller_1.AgentController],
         providers: [app_service_1.AppService, database_service_1.DatabaseService, user_service_1.UserService, agent_service_1.AgentService, properties_service_1.PropertiesService],
     })

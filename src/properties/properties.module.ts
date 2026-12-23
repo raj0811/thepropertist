@@ -4,12 +4,11 @@ import { AgentAuthGuard } from 'src/AuthGuard/agent.AuthGuard';
 import { PropertiesService } from './properties.service';
 import { DatabaseModule } from 'src/database/database.module';
 import { AgentModule } from 'src/agent/agent.module';
-import { S3BucketModule } from 'src/s3-bucket/s3-bucket.module';
-import { S3BucketService } from 'src/s3-bucket/s3-bucket.service';
+import { ImgbbModule } from 'src/imgbb/imgbb.module';
 
 @Module({
-  imports: [DatabaseModule, AgentModule, S3BucketModule],
-  providers: [AgentAuthGuard, PropertiesService, S3BucketService],
+  imports: [DatabaseModule, AgentModule, ImgbbModule],
+  providers: [AgentAuthGuard, PropertiesService],
   controllers: [PropertiesController]
 })
 export class PropertiesModule { }

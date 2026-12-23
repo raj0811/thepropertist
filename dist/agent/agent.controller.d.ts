@@ -24,6 +24,12 @@ export declare class AgentController {
         msg: string;
         token: any;
     }>;
+    resetPassword(body: {
+        email: string;
+        newPassword: string;
+    }): Promise<{
+        msg: string;
+    }>;
     getAgent(req: any): Promise<import("mongoose").Document<unknown, {}, import("src/database/schema/agent.schema").Agent, {}, import("mongoose").DefaultSchemaOptions> & import("src/database/schema/agent.schema").Agent & {
         _id: import("mongoose").Types.ObjectId;
     } & {

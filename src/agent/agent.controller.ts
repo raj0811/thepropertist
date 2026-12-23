@@ -33,6 +33,12 @@ export class AgentController {
         return this.agentService.loginAgent(body.email, body.password);
     }
 
+    // No proof of ownership yet, so this only works where ALLOW_INSECURE_PASSWORD_RESET is "true".
+    @Post('reset-password')
+    async resetPassword(@Body() body: { email: string, newPassword: string }) {
+        return this.agentService.resetPassword(body.email, body.newPassword);
+    }
+
     @Get('')
     @UseGuards(AgentAuthGuard)
     async getAgent(@Req() req: any) {

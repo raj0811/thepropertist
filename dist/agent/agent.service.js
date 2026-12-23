@@ -117,6 +117,21 @@ let AgentService = class AgentService {
             throw new common_1.BadRequestException(e.message);
         }
     }
+    async resetPassword(email, newPassword) {
+        if (process.env.ALLOW_INSECURE_PASSWORD_RESET !== "true") {
+            throw new common_1.ForbiddenException("Password reset is turned off");
+        }
+        if (typeof email !== "string" || typeof newPassword !== "string" || newPassword.length < 6) {
+            throw new common_1.BadRequestException("Enter your email and a password of at least 6 characters");
+        }
+        const agent = await this.databaseService.agentModel.findOne({ email: email.trim().toLowerCase() }).select("+password");
+        if (!agent) {
+            throw new common_1.NotFoundException("No agent has that email");
+        }
+        agent.password = newPassword;
+        await agent.save({ validateModifiedOnly: true });
+        return { msg: "Password changed" };
+    }
     async getAgent(id) {
         try {
             const agent = await this.databaseService.agentModel.findById(id).select('-password -createdAt -updatedAt -__v');

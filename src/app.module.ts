@@ -13,8 +13,8 @@ import { AgentModule } from './agent/agent.module';
 import { AgentService } from './agent/agent.service';
 import { PropertiesService } from './properties/properties.service';
 import { PropertiesModule } from './properties/properties.module';
-import { S3BucketModule } from './s3-bucket/s3-bucket.module';
 import { EnquiryModule } from './enquiry/enquiry.module';
+import { SearchModule } from './search/search.module';
 
 @Module({
   imports: [ConfigModule.forRoot({
@@ -25,8 +25,8 @@ import { EnquiryModule } from './enquiry/enquiry.module';
     UserModule,
     AgentModule,
     PropertiesModule,
-    S3BucketModule,
-    EnquiryModule],
+    EnquiryModule,
+    SearchModule],
   controllers: [AppController, UserController, AgentController],
   providers: [AppService, DatabaseService, UserService, AgentService, PropertiesService],
 })
