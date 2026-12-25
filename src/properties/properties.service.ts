@@ -143,6 +143,7 @@ export class PropertiesService {
         negotiable?: boolean,
         propertyAgeInYears?: number,
         googleMapLocation?: string,
+        status?: PropertyStatus,
     ) {
         try {
             if (!Types.ObjectId.isValid(agentMongoId)) {
@@ -215,6 +216,10 @@ export class PropertiesService {
 
             if (images !== undefined) {
                 property.images = images;
+            }
+
+            if (status !== undefined) {
+                property.status = status;
             }
 
             if (negotiable !== undefined) {

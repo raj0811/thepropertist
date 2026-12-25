@@ -1,5 +1,5 @@
 import { PropertiesService } from './properties.service';
-import { ListingType, NearestStation, PropertyAddress, PropertyAgeType, PropertyBenefit } from "../database/schema/properties.schema";
+import { ListingType, NearestStation, PropertyAddress, PropertyAgeType, PropertyBenefit, PropertyStatus } from "../database/schema/properties.schema";
 import { ImgbbService } from "../imgbb/imgbb.service";
 export declare class PropertiesController {
     private readonly propertiesService;
@@ -51,6 +51,7 @@ export declare class PropertiesController {
         negotiable?: boolean;
         propertyAgeInYears?: number;
         googleMapLocation?: string;
+        status?: PropertyStatus;
     }): Promise<{
         success: boolean;
         message: string;
@@ -73,7 +74,7 @@ export declare class PropertiesController {
             url: string;
         };
     }>;
-    getAgentProperty(req: any): Promise<{
+    getAgentProperty(req: any, page?: string, limit?: string): Promise<{
         success: boolean;
         message: string;
         data: (import("src/database/schema/properties.schema").Property & {

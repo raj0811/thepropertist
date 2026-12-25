@@ -29,7 +29,7 @@ let PropertiesController = class PropertiesController {
         return this.propertiesService.createProperty(req.user.id, body.name, body.address, body.listingType, body.carpetArea, body.configuration, body.description, body.estimatedPrice, body.propertyAgeType, body.carpetAreaUnit, body.benefits, body.nearestStation, body.images, body.negotiable, body.propertyAgeInYears, body.googleMapLocation);
     }
     editProperty(propertyId, req, body) {
-        return this.propertiesService.editProperty(propertyId, req.user.id, body.name, body.address, body.listingType, body.carpetArea, body.configuration, body.description, body.estimatedPrice, body.propertyAgeType, body.carpetAreaUnit, body.benefits, body.nearestStation, body.images, body.negotiable, body.propertyAgeInYears, body.googleMapLocation);
+        return this.propertiesService.editProperty(propertyId, req.user.id, body.name, body.address, body.listingType, body.carpetArea, body.configuration, body.description, body.estimatedPrice, body.propertyAgeType, body.carpetAreaUnit, body.benefits, body.nearestStation, body.images, body.negotiable, body.propertyAgeInYears, body.googleMapLocation, body.status);
     }
     async uploadPropertyImage(req, body) {
         if (!body.base64) {
@@ -81,8 +81,8 @@ let PropertiesController = class PropertiesController {
             },
         };
     }
-    getAgentProperty(req) {
-        return this.propertiesService.getAgentProperties(req.user.id);
+    getAgentProperty(req, page, limit) {
+        return this.propertiesService.getAgentProperties(req.user.id, Number(page), Number(limit));
     }
     getAllProperties(page, limit, status, bhk, minPrice, maxPrice, location, listingType) {
         return this.propertiesService.getAllProperties(Number(page), Number(limit), status, bhk !== undefined ? Number(bhk) : undefined, minPrice !== undefined
@@ -131,8 +131,10 @@ __decorate([
     (0, common_1.Get)('agent-properties'),
     (0, common_1.UseGuards)(agent_AuthGuard_1.AgentAuthGuard),
     __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)("page")),
+    __param(2, (0, common_1.Query)("limit")),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", [Object, String, String]),
     __metadata("design:returntype", void 0)
 ], PropertiesController.prototype, "getAgentProperty", null);
 __decorate([

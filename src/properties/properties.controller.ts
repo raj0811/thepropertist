@@ -1,7 +1,7 @@
 import { BadRequestException, Body, Controller, DefaultValuePipe, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { PropertiesService } from './properties.service';
 import { AgentAuthGuard } from 'src/AuthGuard/agent.AuthGuard';
-import { ListingType, NearestStation, PropertyAddress, PropertyAgeType, PropertyBenefit } from 'src/database/schema/properties.schema';
+import { ListingType, NearestStation, PropertyAddress, PropertyAgeType, PropertyBenefit, PropertyStatus } from 'src/database/schema/properties.schema';
 import { randomUUID } from "node:crypto";
 import { ImgbbService } from 'src/imgbb/imgbb.service';
 @Controller('properties')
@@ -78,6 +78,7 @@ export class PropertiesController {
             negotiable?: boolean;
             propertyAgeInYears?: number;
             googleMapLocation?: string;
+            status?: PropertyStatus;
         },
     ) {
         return this.propertiesService.editProperty(
@@ -98,6 +99,7 @@ export class PropertiesController {
             body.negotiable,
             body.propertyAgeInYears,
             body.googleMapLocation,
+            body.status,
         );
     }
 
@@ -193,8 +195,12 @@ export class PropertiesController {
 
     @Get('agent-properties')
     @UseGuards(AgentAuthGuard)
-    getAgentProperty(@Req() req: any) {
-        return this.propertiesService.getAgentProperties(req.user.id)
+    getAgentProperty(
+        @Req() req: any,
+        @Query("page") page?: string,
+        @Query("limit") limit?: string,
+    ) {
+        return this.propertiesService.getAgentProperties(req.user.id, Number(page), Number(limit))
     }
 
     @Get('all-properties')

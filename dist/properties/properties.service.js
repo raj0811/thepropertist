@@ -89,7 +89,7 @@ let PropertiesService = class PropertiesService {
             throw new common_1.BadRequestException("Unable to create property");
         }
     }
-    async editProperty(propertyId, agentMongoId, name, address, listingType, carpetArea, configuration, description, estimatedPrice, propertyAgeType, carpetAreaUnit, benefits, nearestStation, images, negotiable, propertyAgeInYears, googleMapLocation) {
+    async editProperty(propertyId, agentMongoId, name, address, listingType, carpetArea, configuration, description, estimatedPrice, propertyAgeType, carpetAreaUnit, benefits, nearestStation, images, negotiable, propertyAgeInYears, googleMapLocation, status) {
         try {
             if (!mongoose_1.Types.ObjectId.isValid(agentMongoId)) {
                 throw new common_1.BadRequestException("Invalid agent ID");
@@ -144,6 +144,9 @@ let PropertiesService = class PropertiesService {
             }
             if (images !== undefined) {
                 property.images = images;
+            }
+            if (status !== undefined) {
+                property.status = status;
             }
             if (negotiable !== undefined) {
                 property.negotiable = negotiable;

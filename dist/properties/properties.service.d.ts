@@ -1,6 +1,6 @@
 import { Types } from 'mongoose';
 import { DatabaseService } from "../database/database.service";
-import { ListingType, NearestStation, PropertyAddress, PropertyAgeType, PropertyBenefit } from "../database/schema/properties.schema";
+import { ListingType, NearestStation, PropertyAddress, PropertyAgeType, PropertyBenefit, PropertyStatus } from "../database/schema/properties.schema";
 export declare class PropertiesService {
     private readonly databaseService;
     constructor(databaseService: DatabaseService);
@@ -15,7 +15,7 @@ export declare class PropertiesService {
             id: string;
         };
     }>;
-    editProperty(propertyId: string, agentMongoId: string, name?: string, address?: PropertyAddress, listingType?: ListingType, carpetArea?: number, configuration?: string, description?: string, estimatedPrice?: number, propertyAgeType?: PropertyAgeType, carpetAreaUnit?: "SQ_FT" | "SQ_METER", benefits?: PropertyBenefit[], nearestStation?: NearestStation, images?: string[], negotiable?: boolean, propertyAgeInYears?: number, googleMapLocation?: string): Promise<{
+    editProperty(propertyId: string, agentMongoId: string, name?: string, address?: PropertyAddress, listingType?: ListingType, carpetArea?: number, configuration?: string, description?: string, estimatedPrice?: number, propertyAgeType?: PropertyAgeType, carpetAreaUnit?: "SQ_FT" | "SQ_METER", benefits?: PropertyBenefit[], nearestStation?: NearestStation, images?: string[], negotiable?: boolean, propertyAgeInYears?: number, googleMapLocation?: string, status?: PropertyStatus): Promise<{
         success: boolean;
         message: string;
         data: import("mongoose").Document<unknown, {}, import("src/database/schema/properties.schema").Property, {}, import("mongoose").DefaultSchemaOptions> & import("src/database/schema/properties.schema").Property & {
