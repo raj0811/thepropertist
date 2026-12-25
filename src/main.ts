@@ -12,6 +12,7 @@ async function bootstrap() {
       "http://localhost:5173",
       "http://localhost:5174",
       "https://thepropertist-frontend.vercel.app",
+      "https://thepropertist.meetraj.online",
       process.env.FRONTEND_URL,
     ].filter(Boolean) as string[],
     credentials: true,
