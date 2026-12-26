@@ -3,12 +3,12 @@ import { PropertiesService } from './properties.service';
 import { AgentAuthGuard } from 'src/AuthGuard/agent.AuthGuard';
 import { ListingType, NearestStation, PropertyAddress, PropertyAgeType, PropertyBenefit, PropertyStatus } from 'src/database/schema/properties.schema';
 import { randomUUID } from "node:crypto";
-import { ImgbbService } from 'src/imgbb/imgbb.service';
+import { S3Service } from 'src/s3/s3.service';
 @Controller('properties')
 export class PropertiesController {
     constructor(
         private readonly propertiesService: PropertiesService,
-        private readonly imgbbService: ImgbbService
+        private readonly s3Service: S3Service
     ) { }
 
     @Post('create')
@@ -30,6 +30,7 @@ export class PropertiesController {
                 name: string,
                 distanceInKm: number
             },
+            mainImage: string,
             images: string[],
             negotiable: boolean,
             propertyAgeInYears: number,
@@ -53,6 +54,7 @@ export class PropertiesController {
             body.negotiable,
             body.propertyAgeInYears,
             body.googleMapLocation,
+            body.mainImage,
         );
     }
 
@@ -74,6 +76,7 @@ export class PropertiesController {
             carpetAreaUnit?: "SQ_FT" | "SQ_METER";
             benefits?: PropertyBenefit[];
             nearestStation?: NearestStation;
+            mainImage?: string;
             images?: string[];
             negotiable?: boolean;
             propertyAgeInYears?: number;
@@ -100,6 +103,7 @@ export class PropertiesController {
             body.propertyAgeInYears,
             body.googleMapLocation,
             body.status,
+            body.mainImage,
         );
     }
 
@@ -176,9 +180,10 @@ export class PropertiesController {
             );
         }
 
-        const { id, url } = await this.imgbbService.uploadImage(
+        const { id, url } = await this.s3Service.uploadImage(
             fileBuffer,
             `property-${req.user.id}-${randomUUID()}`,
+            contentType,
         );
 
         return {
@@ -228,12 +233,15 @@ export class PropertiesController {
 
         @Query("listingType")
         listingType?: string,
+
+        @Query("sort")
+        sort?: string,
     ) {
         return this.propertiesService.getAllProperties(
             Number(page),
             Number(limit),
             status,
-            bhk !== undefined ? Number(bhk) : undefined,
+            bhk,
             minPrice !== undefined
                 ? Number(minPrice)
                 : undefined,
@@ -242,6 +250,7 @@ export class PropertiesController {
                 : undefined,
             location,
             listingType,
+            sort,
         );
     }
 

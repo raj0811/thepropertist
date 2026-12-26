@@ -17,19 +17,19 @@ const common_1 = require("@nestjs/common");
 const properties_service_1 = require("./properties.service");
 const agent_AuthGuard_1 = require("../AuthGuard/agent.AuthGuard");
 const node_crypto_1 = require("node:crypto");
-const imgbb_service_1 = require("../imgbb/imgbb.service");
+const s3_service_1 = require("../s3/s3.service");
 let PropertiesController = class PropertiesController {
     propertiesService;
-    imgbbService;
-    constructor(propertiesService, imgbbService) {
+    s3Service;
+    constructor(propertiesService, s3Service) {
         this.propertiesService = propertiesService;
-        this.imgbbService = imgbbService;
+        this.s3Service = s3Service;
     }
     createProperty(req, body) {
-        return this.propertiesService.createProperty(req.user.id, body.name, body.address, body.listingType, body.carpetArea, body.configuration, body.description, body.estimatedPrice, body.propertyAgeType, body.carpetAreaUnit, body.benefits, body.nearestStation, body.images, body.negotiable, body.propertyAgeInYears, body.googleMapLocation);
+        return this.propertiesService.createProperty(req.user.id, body.name, body.address, body.listingType, body.carpetArea, body.configuration, body.description, body.estimatedPrice, body.propertyAgeType, body.carpetAreaUnit, body.benefits, body.nearestStation, body.images, body.negotiable, body.propertyAgeInYears, body.googleMapLocation, body.mainImage);
     }
     editProperty(propertyId, req, body) {
-        return this.propertiesService.editProperty(propertyId, req.user.id, body.name, body.address, body.listingType, body.carpetArea, body.configuration, body.description, body.estimatedPrice, body.propertyAgeType, body.carpetAreaUnit, body.benefits, body.nearestStation, body.images, body.negotiable, body.propertyAgeInYears, body.googleMapLocation, body.status);
+        return this.propertiesService.editProperty(propertyId, req.user.id, body.name, body.address, body.listingType, body.carpetArea, body.configuration, body.description, body.estimatedPrice, body.propertyAgeType, body.carpetAreaUnit, body.benefits, body.nearestStation, body.images, body.negotiable, body.propertyAgeInYears, body.googleMapLocation, body.status, body.mainImage);
     }
     async uploadPropertyImage(req, body) {
         if (!body.base64) {
@@ -71,7 +71,7 @@ let PropertiesController = class PropertiesController {
         if (fileBuffer.length > maximumFileSize) {
             throw new common_1.BadRequestException("Image size cannot exceed 5 MB");
         }
-        const { id, url } = await this.imgbbService.uploadImage(fileBuffer, `property-${req.user.id}-${(0, node_crypto_1.randomUUID)()}`);
+        const { id, url } = await this.s3Service.uploadImage(fileBuffer, `property-${req.user.id}-${(0, node_crypto_1.randomUUID)()}`, contentType);
         return {
             success: true,
             message: "Image uploaded successfully",
@@ -84,12 +84,12 @@ let PropertiesController = class PropertiesController {
     getAgentProperty(req, page, limit) {
         return this.propertiesService.getAgentProperties(req.user.id, Number(page), Number(limit));
     }
-    getAllProperties(page, limit, status, bhk, minPrice, maxPrice, location, listingType) {
-        return this.propertiesService.getAllProperties(Number(page), Number(limit), status, bhk !== undefined ? Number(bhk) : undefined, minPrice !== undefined
+    getAllProperties(page, limit, status, bhk, minPrice, maxPrice, location, listingType, sort) {
+        return this.propertiesService.getAllProperties(Number(page), Number(limit), status, bhk, minPrice !== undefined
             ? Number(minPrice)
             : undefined, maxPrice !== undefined
             ? Number(maxPrice)
-            : undefined, location, listingType);
+            : undefined, location, listingType, sort);
     }
     getOneProperty(propertyId) {
         return this.propertiesService.getOnePropperty(propertyId);
@@ -147,8 +147,9 @@ __decorate([
     __param(5, (0, common_1.Query)("maxPrice")),
     __param(6, (0, common_1.Query)("location")),
     __param(7, (0, common_1.Query)("listingType")),
+    __param(8, (0, common_1.Query)("sort")),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, String, String, String, String, String, String]),
+    __metadata("design:paramtypes", [String, String, String, String, String, String, String, String, String]),
     __metadata("design:returntype", void 0)
 ], PropertiesController.prototype, "getAllProperties", null);
 __decorate([
@@ -170,6 +171,6 @@ __decorate([
 exports.PropertiesController = PropertiesController = __decorate([
     (0, common_1.Controller)('properties'),
     __metadata("design:paramtypes", [properties_service_1.PropertiesService,
-        imgbb_service_1.ImgbbService])
+        s3_service_1.S3Service])
 ], PropertiesController);
 //# sourceMappingURL=properties.controller.js.map

@@ -1,10 +1,10 @@
 import { PropertiesService } from './properties.service';
 import { ListingType, NearestStation, PropertyAddress, PropertyAgeType, PropertyBenefit, PropertyStatus } from "../database/schema/properties.schema";
-import { ImgbbService } from "../imgbb/imgbb.service";
+import { S3Service } from "../s3/s3.service";
 export declare class PropertiesController {
     private readonly propertiesService;
-    private readonly imgbbService;
-    constructor(propertiesService: PropertiesService, imgbbService: ImgbbService);
+    private readonly s3Service;
+    constructor(propertiesService: PropertiesService, s3Service: S3Service);
     createProperty(req: any, body: {
         name: string;
         address: PropertyAddress;
@@ -20,6 +20,7 @@ export declare class PropertiesController {
             name: string;
             distanceInKm: number;
         };
+        mainImage: string;
         images: string[];
         negotiable: boolean;
         propertyAgeInYears: number;
@@ -47,6 +48,7 @@ export declare class PropertiesController {
         carpetAreaUnit?: "SQ_FT" | "SQ_METER";
         benefits?: PropertyBenefit[];
         nearestStation?: NearestStation;
+        mainImage?: string;
         images?: string[];
         negotiable?: boolean;
         propertyAgeInYears?: number;
@@ -91,7 +93,7 @@ export declare class PropertiesController {
             hasPreviousPage: boolean;
         };
     }>;
-    getAllProperties(page: string, limit: string, status?: string, bhk?: string, minPrice?: string, maxPrice?: string, location?: string, listingType?: string): Promise<{
+    getAllProperties(page: string, limit: string, status?: string, bhk?: string, minPrice?: string, maxPrice?: string, location?: string, listingType?: string, sort?: string): Promise<{
         success: boolean;
         message: string;
         data: (import("src/database/schema/properties.schema").Property & {
@@ -101,7 +103,7 @@ export declare class PropertiesController {
         })[];
         filters: {
             status: string;
-            bhk: number | null;
+            bhk: string | null;
             minPrice: number | null;
             maxPrice: number | null;
             location: string | null;

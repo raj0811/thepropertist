@@ -19,7 +19,7 @@ let PropertiesService = class PropertiesService {
     constructor(databaseService) {
         this.databaseService = databaseService;
     }
-    async createProperty(agentMongoId, name, address, listingType, carpetArea, configuration, description, estimatedPrice, propertyAgeType, carpetAreaUnit, benefits, nearestStation, images, negotiable, propertyAgeInYears, googleMapLocation) {
+    async createProperty(agentMongoId, name, address, listingType, carpetArea, configuration, description, estimatedPrice, propertyAgeType, carpetAreaUnit, benefits, nearestStation, images, negotiable, propertyAgeInYears, googleMapLocation, mainImage) {
         try {
             if (!mongoose_1.Types.ObjectId.isValid(agentMongoId)) {
                 throw new common_1.BadRequestException("Invalid agent ID");
@@ -27,6 +27,10 @@ let PropertiesService = class PropertiesService {
             if (propertyAgeType === properties_schema_1.PropertyAgeType.EXISTING &&
                 propertyAgeInYears === undefined) {
                 throw new common_1.BadRequestException("Property age in years is required for an existing property");
+            }
+            const cover = mainImage?.trim() || images?.[0];
+            if (!cover) {
+                throw new common_1.BadRequestException("A main photo is required");
             }
             const agentObjectId = new mongoose_1.Types.ObjectId(agentMongoId);
             const agentExists = await this.databaseService.agentModel.exists({
@@ -55,7 +59,8 @@ let PropertiesService = class PropertiesService {
                 benefits: benefits ?? [],
                 nearestStation,
                 description: description.trim(),
-                images: images ?? [],
+                mainImage: cover,
+                images: (images ?? []).filter((url) => url !== cover),
                 estimatedPrice,
                 negotiable: negotiable ?? false,
                 propertyAgeType,
@@ -89,7 +94,7 @@ let PropertiesService = class PropertiesService {
             throw new common_1.BadRequestException("Unable to create property");
         }
     }
-    async editProperty(propertyId, agentMongoId, name, address, listingType, carpetArea, configuration, description, estimatedPrice, propertyAgeType, carpetAreaUnit, benefits, nearestStation, images, negotiable, propertyAgeInYears, googleMapLocation, status) {
+    async editProperty(propertyId, agentMongoId, name, address, listingType, carpetArea, configuration, description, estimatedPrice, propertyAgeType, carpetAreaUnit, benefits, nearestStation, images, negotiable, propertyAgeInYears, googleMapLocation, status, mainImage) {
         try {
             if (!mongoose_1.Types.ObjectId.isValid(agentMongoId)) {
                 throw new common_1.BadRequestException("Invalid agent ID");
@@ -142,8 +147,14 @@ let PropertiesService = class PropertiesService {
             if (nearestStation !== undefined) {
                 property.nearestStation = nearestStation;
             }
+            if (mainImage !== undefined) {
+                if (!mainImage?.trim()) {
+                    throw new common_1.BadRequestException("A main photo is required");
+                }
+                property.mainImage = mainImage.trim();
+            }
             if (images !== undefined) {
-                property.images = images;
+                property.images = images.filter((url) => url !== property.mainImage);
             }
             if (status !== undefined) {
                 property.status = status;
@@ -236,7 +247,7 @@ let PropertiesService = class PropertiesService {
             throw new common_1.BadRequestException("Unable to fetch agent properties");
         }
     }
-    async getAllProperties(page = 1, limit = 10, status, bhk, minPrice, maxPrice, location, listingType) {
+    async getAllProperties(page = 1, limit = 10, status, bhk, minPrice, maxPrice, location, listingType, sort) {
         try {
             const currentPage = Math.max(Number(page) || 1, 1);
             const pageSize = Math.min(Math.max(Number(limit) || 10, 1), 100);
@@ -256,14 +267,18 @@ let PropertiesService = class PropertiesService {
             else {
                 filter.status = properties_schema_1.PropertyStatus.AVAILABLE;
             }
-            if (bhk !== undefined) {
-                const bhkNumber = Number(bhk);
-                if (!Number.isInteger(bhkNumber) ||
-                    bhkNumber < 1 ||
-                    bhkNumber > 20) {
-                    throw new common_1.BadRequestException("BHK must be between 1 and 20");
-                }
-                filter.configuration = `${bhkNumber}BHK`;
+            if (bhk) {
+                const sizes = bhk.split(",").map((value) => {
+                    const size = value.trim().toUpperCase();
+                    if (size === "1RK")
+                        return size;
+                    const count = Number(size);
+                    if (!Number.isInteger(count) || count < 1 || count > 20) {
+                        throw new common_1.BadRequestException("BHK must be between 1 and 20, or 1RK");
+                    }
+                    return `${count}BHK`;
+                });
+                filter.configuration = { $in: sizes };
             }
             if (minPrice !== undefined ||
                 maxPrice !== undefined) {
@@ -294,6 +309,7 @@ let PropertiesService = class PropertiesService {
                     .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
                 const locationRegex = new RegExp(escapedLocation, "i");
                 filter.$or = [
+                    { name: locationRegex },
                     { city: locationRegex },
                     { "address.city": locationRegex },
                     { "address.address": locationRegex },
@@ -301,12 +317,17 @@ let PropertiesService = class PropertiesService {
                     { "address.pincode": locationRegex },
                 ];
             }
+            const order = sort === "price_asc"
+                ? { estimatedPrice: 1, _id: 1 }
+                : sort === "price_desc"
+                    ? { estimatedPrice: -1, _id: 1 }
+                    : { createdAt: -1 };
             const skip = (currentPage - 1) * pageSize;
             const [properties, totalProperties] = await Promise.all([
                 this.databaseService.propertyModel
                     .find(filter)
                     .populate("agentId", "agentId name email phone photo")
-                    .sort({ createdAt: -1 })
+                    .sort(order)
                     .skip(skip)
                     .limit(pageSize)
                     .lean(),

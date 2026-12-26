@@ -179,6 +179,7 @@ export class EnquiryService {
                             select: [
                                 "propertyId",
                                 "name",
+                                "mainImage",
                                 "images",
                                 "listingType",
                                 "configuration",

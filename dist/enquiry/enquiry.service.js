@@ -113,6 +113,7 @@ let EnquiryService = class EnquiryService {
                     select: [
                         "propertyId",
                         "name",
+                        "mainImage",
                         "images",
                         "listingType",
                         "configuration",

@@ -118,6 +118,7 @@ export declare class Property {
     benefits: PropertyBenefit[];
     nearestStation?: NearestStation;
     description: string;
+    mainImage?: string;
     images: string[];
     estimatedPrice: number;
     currency: "INR";
@@ -230,6 +231,15 @@ export declare const PropertySchema: MongooseSchema<Property, import("mongoose")
         id: string;
     }> | undefined;
     description?: import("mongoose").SchemaDefinitionProperty<string, Property, import("mongoose").Document<unknown, {}, Property, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Property & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & {
+        id: string;
+    }> | undefined;
+    mainImage?: import("mongoose").SchemaDefinitionProperty<string | undefined, Property, import("mongoose").Document<unknown, {}, Property, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Property & {
         _id: Types.ObjectId;

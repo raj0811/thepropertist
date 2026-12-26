@@ -27,6 +27,7 @@ export class PropertiesService {
         negotiable?: boolean,
         propertyAgeInYears?: number,
         googleMapLocation?: string,
+        mainImage?: string,
     ) {
         try {
             if (!Types.ObjectId.isValid(agentMongoId)) {
@@ -40,6 +41,12 @@ export class PropertiesService {
                 throw new BadRequestException(
                     "Property age in years is required for an existing property",
                 );
+            }
+
+            // Clients that only send `images` get the first one as the main photo.
+            const cover = mainImage?.trim() || images?.[0];
+            if (!cover) {
+                throw new BadRequestException("A main photo is required");
             }
 
             const agentObjectId =
@@ -76,7 +83,8 @@ export class PropertiesService {
                     benefits: benefits ?? [],
                     nearestStation,
                     description: description.trim(),
-                    images: images ?? [],
+                    mainImage: cover,
+                    images: (images ?? []).filter((url) => url !== cover),
                     estimatedPrice,
                     negotiable: negotiable ?? false,
                     propertyAgeType,
@@ -144,6 +152,7 @@ export class PropertiesService {
         propertyAgeInYears?: number,
         googleMapLocation?: string,
         status?: PropertyStatus,
+        mainImage?: string,
     ) {
         try {
             if (!Types.ObjectId.isValid(agentMongoId)) {
@@ -214,8 +223,15 @@ export class PropertiesService {
                 property.nearestStation = nearestStation;
             }
 
+            if (mainImage !== undefined) {
+                if (!mainImage?.trim()) {
+                    throw new BadRequestException("A main photo is required");
+                }
+                property.mainImage = mainImage.trim();
+            }
+
             if (images !== undefined) {
-                property.images = images;
+                property.images = images.filter((url) => url !== property.mainImage);
             }
 
             if (status !== undefined) {
@@ -360,11 +376,12 @@ export class PropertiesService {
         page: number = 1,
         limit: number = 10,
         status?: string,
-        bhk?: number,
+        bhk?: string,
         minPrice?: number,
         maxPrice?: number,
         location?: string,
         listingType?: string,
+        sort?: string,
     ) {
         try {
             const currentPage = Math.max(Number(page) || 1, 1);
@@ -408,20 +425,21 @@ export class PropertiesService {
                 filter.status = PropertyStatus.AVAILABLE;
             }
 
-            if (bhk !== undefined) {
-                const bhkNumber = Number(bhk);
+            /* One size or several: "2", "1,2" or "1RK,3". */
+            if (bhk) {
+                const sizes = bhk.split(",").map((value) => {
+                    const size = value.trim().toUpperCase();
+                    if (size === "1RK") return size;
+                    const count = Number(size);
+                    if (!Number.isInteger(count) || count < 1 || count > 20) {
+                        throw new BadRequestException(
+                            "BHK must be between 1 and 20, or 1RK",
+                        );
+                    }
+                    return `${count}BHK`;
+                });
 
-                if (
-                    !Number.isInteger(bhkNumber) ||
-                    bhkNumber < 1 ||
-                    bhkNumber > 20
-                ) {
-                    throw new BadRequestException(
-                        "BHK must be between 1 and 20",
-                    );
-                }
-
-                filter.configuration = `${bhkNumber}BHK`;
+                filter.configuration = { $in: sizes };
             }
 
             if (
@@ -481,6 +499,7 @@ export class PropertiesService {
                 );
 
                 filter.$or = [
+                    { name: locationRegex },
                     { city: locationRegex },
                     { "address.city": locationRegex },
                     { "address.address": locationRegex },
@@ -488,6 +507,14 @@ export class PropertiesService {
                     { "address.pincode": locationRegex },
                 ];
             }
+
+            /* Newest first unless a price order is asked for. */
+            const order: Record<string, 1 | -1> =
+                sort === "price_asc"
+                    ? { estimatedPrice: 1, _id: 1 }
+                    : sort === "price_desc"
+                        ? { estimatedPrice: -1, _id: 1 }
+                        : { createdAt: -1 };
 
             const skip = (currentPage - 1) * pageSize;
 
@@ -499,7 +526,7 @@ export class PropertiesService {
                             "agentId",
                             "agentId name email phone photo",
                         )
-                        .sort({ createdAt: -1 })
+                        .sort(order)
                         .skip(skip)
                         .limit(pageSize)
                         .lean(),

@@ -128,6 +128,7 @@ let Property = class Property {
     benefits;
     nearestStation;
     description;
+    mainImage;
     images;
     estimatedPrice;
     currency;
@@ -229,6 +230,13 @@ __decorate([
     }),
     __metadata("design:type", String)
 ], Property.prototype, "description", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({
+        type: String,
+        trim: true,
+    }),
+    __metadata("design:type", String)
+], Property.prototype, "mainImage", void 0);
 __decorate([
     (0, mongoose_1.Prop)({
         type: [String],

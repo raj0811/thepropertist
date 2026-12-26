@@ -195,6 +195,7 @@ Request body:
     "distanceInKm": 1.2
   },
   "description": "A spacious 2 BHK apartment in a gated society.",
+  "mainImage": "https://example.com/property-main.jpg",
   "images": ["https://example.com/property-1.jpg"],
   "estimatedPrice": 12500000,
   "negotiable": true,
@@ -215,7 +216,8 @@ Request body:
 | `benefits` | string[] | No | `GATED_SOCIETY`, `GYM`, `POOL`, `PARK` |
 | `nearestStation` | object | No | Station name and distance in kilometres |
 | `description` | string | Yes | Property description |
-| `images` | string[] | No | Image URLs |
+| `mainImage` | string | Yes | Main photo URL. If left out, the first of `images` is used |
+| `images` | string[] | No | Further photo URLs, up to 20 |
 | `estimatedPrice` | number | Yes | Estimated price in INR |
 | `negotiable` | boolean | No | Whether price is negotiable |
 | `propertyAgeType` | string | Yes | `NEW`, `UNDER_CONSTRUCTION`, `EXISTING` |

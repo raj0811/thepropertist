@@ -190,6 +190,14 @@ export class Property {
   })
   description: string;
 
+  // The cover photo. Optional here because listings saved before it existed have none.
+  @Prop({
+    type: String,
+    trim: true,
+  })
+  mainImage?: string;
+
+  // Further photos, not including the main one.
   @Prop({
     type: [String],
     default: [],

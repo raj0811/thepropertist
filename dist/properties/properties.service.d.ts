@@ -4,7 +4,7 @@ import { ListingType, NearestStation, PropertyAddress, PropertyAgeType, Property
 export declare class PropertiesService {
     private readonly databaseService;
     constructor(databaseService: DatabaseService);
-    createProperty(agentMongoId: string, name: string, address: PropertyAddress, listingType: ListingType, carpetArea: number, configuration: string, description: string, estimatedPrice: number, propertyAgeType: PropertyAgeType, carpetAreaUnit?: "SQ_FT" | "SQ_METER", benefits?: PropertyBenefit[], nearestStation?: NearestStation, images?: string[], negotiable?: boolean, propertyAgeInYears?: number, googleMapLocation?: string): Promise<{
+    createProperty(agentMongoId: string, name: string, address: PropertyAddress, listingType: ListingType, carpetArea: number, configuration: string, description: string, estimatedPrice: number, propertyAgeType: PropertyAgeType, carpetAreaUnit?: "SQ_FT" | "SQ_METER", benefits?: PropertyBenefit[], nearestStation?: NearestStation, images?: string[], negotiable?: boolean, propertyAgeInYears?: number, googleMapLocation?: string, mainImage?: string): Promise<{
         success: boolean;
         message: string;
         data: import("mongoose").Document<unknown, {}, import("src/database/schema/properties.schema").Property, {}, import("mongoose").DefaultSchemaOptions> & import("src/database/schema/properties.schema").Property & {
@@ -15,7 +15,7 @@ export declare class PropertiesService {
             id: string;
         };
     }>;
-    editProperty(propertyId: string, agentMongoId: string, name?: string, address?: PropertyAddress, listingType?: ListingType, carpetArea?: number, configuration?: string, description?: string, estimatedPrice?: number, propertyAgeType?: PropertyAgeType, carpetAreaUnit?: "SQ_FT" | "SQ_METER", benefits?: PropertyBenefit[], nearestStation?: NearestStation, images?: string[], negotiable?: boolean, propertyAgeInYears?: number, googleMapLocation?: string, status?: PropertyStatus): Promise<{
+    editProperty(propertyId: string, agentMongoId: string, name?: string, address?: PropertyAddress, listingType?: ListingType, carpetArea?: number, configuration?: string, description?: string, estimatedPrice?: number, propertyAgeType?: PropertyAgeType, carpetAreaUnit?: "SQ_FT" | "SQ_METER", benefits?: PropertyBenefit[], nearestStation?: NearestStation, images?: string[], negotiable?: boolean, propertyAgeInYears?: number, googleMapLocation?: string, status?: PropertyStatus, mainImage?: string): Promise<{
         success: boolean;
         message: string;
         data: import("mongoose").Document<unknown, {}, import("src/database/schema/properties.schema").Property, {}, import("mongoose").DefaultSchemaOptions> & import("src/database/schema/properties.schema").Property & {
@@ -43,7 +43,7 @@ export declare class PropertiesService {
             hasPreviousPage: boolean;
         };
     }>;
-    getAllProperties(page?: number, limit?: number, status?: string, bhk?: number, minPrice?: number, maxPrice?: number, location?: string, listingType?: string): Promise<{
+    getAllProperties(page?: number, limit?: number, status?: string, bhk?: string, minPrice?: number, maxPrice?: number, location?: string, listingType?: string, sort?: string): Promise<{
         success: boolean;
         message: string;
         data: (import("src/database/schema/properties.schema").Property & {
@@ -53,7 +53,7 @@ export declare class PropertiesService {
         })[];
         filters: {
             status: string;
-            bhk: number | null;
+            bhk: string | null;
             minPrice: number | null;
             maxPrice: number | null;
             location: string | null;
